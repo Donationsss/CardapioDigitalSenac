@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // ===== Cores =====
 const Color corFundo = Color(0xFF140D0A); // fundo escuro
@@ -11,12 +12,21 @@ const Color corTextoSuave = Color(0xFFCFC6C2);
 
 // ===== Modelos =====
 class Prato {
+  final String id;
   final String nome;
   final String descricao;
-  final double preco;
-  final IconData icone;
+  final String imagem;
+  final IconData icone; // aparece se a foto não carregar
+  final List<String> ingredientes;
 
-  const Prato(this.nome, this.descricao, this.preco, this.icone);
+  const Prato({
+    required this.id,
+    required this.nome,
+    required this.descricao,
+    required this.imagem,
+    required this.icone,
+    required this.ingredientes,
+  });
 }
 
 class Categoria {
@@ -27,38 +37,123 @@ class Categoria {
   const Categoria(this.nome, this.icone, this.pratos);
 }
 
+String fotoUnsplash(String id) =>
+    'https://images.unsplash.com/photo-$id?w=900&q=80&fm=jpg&fit=crop';
+
 // ===== Pratos cadastrados (fixos) =====
-const List<Categoria> categorias = [
+final List<Categoria> categorias = [
   Categoria('Entrada', Icons.tapas_outlined, [
-    Prato('Bruschetta', 'Pão italiano com tomate, manjericão e azeite.', 24.90, Icons.bakery_dining),
-    Prato('Bolinho de Bacalhau', 'Porção com 8 unidades, crocante por fora.', 34.90, Icons.egg_alt),
-    Prato('Pastel de Queijo', 'Porção com 6 pastéis de queijo muçarela.', 22.90, Icons.lunch_dining),
-    Prato('Salada Caprese', 'Tomate, muçarela de búfala, manjericão e azeite.', 27.90, Icons.eco),
+    Prato(
+      id: 'frios_copinho',
+      nome: 'Frios no Copinho',
+      descricao:
+          'Seleção de frios servida em copinhos individuais, com queijos, '
+          'embutidos e azeitonas. Prática e perfeita para abrir a refeição.',
+      imagem: fotoUnsplash('1703113690278-35a47db83deb'),
+      icone: Icons.tapas,
+      ingredientes: [
+        'Queijo muçarela em cubos',
+        'Presunto',
+        'Salame italiano',
+        'Peito de peru',
+        'Azeitonas verdes',
+        'Tomate-cereja',
+        'Orégano',
+        'Azeite de oliva',
+      ],
+    ),
   ]),
   Categoria('Prato Principal', Icons.ramen_dining_outlined, [
-    Prato('Feijoada Completa', 'Feijão preto, carnes, arroz, couve, farofa e laranja.', 54.90, Icons.rice_bowl),
-    Prato('Picanha na Brasa', 'Picanha grelhada com arroz, feijão tropeiro e vinagrete.', 69.90, Icons.outdoor_grill),
-    Prato('Frango Grelhado', 'Filé de frango com legumes salteados e purê de batata.', 39.90, Icons.set_meal),
-    Prato('Moqueca de Peixe', 'Peixe no leite de coco e dendê, com arroz e pirão.', 62.90, Icons.soup_kitchen),
-    Prato('Lasanha à Bolonhesa', 'Massa fresca, molho bolonhesa, presunto e queijo gratinado.', 44.90, Icons.dinner_dining),
+    Prato(
+      id: 'file_madeira',
+      nome: 'Filé Mignon ao Molho Madeira',
+      descricao:
+          'Medalhão de filé mignon ao molho madeira com cogumelos, '
+          'acompanhado de arroz branco, purê de batatas cremoso e '
+          'salada mista de folhas.',
+      imagem: fotoUnsplash('1676300185579-ed2b14891d82'),
+      icone: Icons.dinner_dining,
+      ingredientes: [
+        'Filé mignon',
+        'Vinho madeira',
+        'Cogumelos champignon',
+        'Manteiga e cebola',
+        'Arroz branco',
+        'Batata',
+        'Leite e creme de leite',
+        'Mix de folhas verdes',
+        'Tomate-cereja',
+        'Sal e pimenta a gosto',
+      ],
+    ),
   ]),
   Categoria('Sobremesa', Icons.icecream_outlined, [
-    Prato('Pudim de Leite', 'Pudim tradicional com calda de caramelo.', 14.90, Icons.cake),
-    Prato('Petit Gâteau', 'Bolinho de chocolate com sorvete de creme.', 22.90, Icons.icecream),
-    Prato('Brigadeiro Gourmet', 'Porção com 4 brigadeiros de chocolate belga.', 12.90, Icons.cookie),
-    Prato('Mousse de Maracujá', 'Mousse leve com calda da fruta.', 13.90, Icons.emoji_food_beverage),
+    Prato(
+      id: 'verrine_uva',
+      nome: 'Verrine de Bombom Aberto de Uva Verde',
+      descricao:
+          'Camadas de creme de leite condensado, uvas verdes frescas e '
+          'ganache de chocolate, servidas em taça individual.',
+      imagem: fotoUnsplash('1737099904471-3d32112e00d7'),
+      icone: Icons.icecream,
+      ingredientes: [
+        'Uvas verdes sem semente',
+        'Leite condensado',
+        'Creme de leite',
+        'Chocolate meio amargo',
+        'Manteiga',
+        'Gemas',
+      ],
+    ),
+    Prato(
+      id: 'pave_chocolate',
+      nome: 'Pavê de Chocolate',
+      descricao:
+          'Camadas de biscoito champanhe umedecido, creme branco e creme '
+          'de chocolate, finalizado com raspas de chocolate.',
+      imagem: fotoUnsplash('1603032305813-be7441bc1037'),
+      icone: Icons.cake,
+      ingredientes: [
+        'Biscoito champanhe',
+        'Leite condensado',
+        'Leite',
+        'Creme de leite',
+        'Chocolate em pó',
+        'Chocolate meio amargo',
+        'Amido de milho',
+        'Gemas',
+      ],
+    ),
   ]),
   Categoria('Bebidas', Icons.local_drink_outlined, [
-    Prato('Suco Natural', 'Laranja, limão, abacaxi ou maracujá (500 ml).', 11.90, Icons.local_drink),
-    Prato('Refrigerante Lata', 'Coca-Cola, Guaraná ou Sprite (350 ml).', 7.90, Icons.liquor),
-    Prato('Água Mineral', 'Com ou sem gás (500 ml).', 5.90, Icons.water_drop),
-    Prato('Caipirinha', 'Limão, cachaça, açúcar e gelo.', 19.90, Icons.wine_bar),
-    Prato('Café Expresso', 'Café expresso curto ou longo.', 6.90, Icons.coffee),
+    Prato(
+      id: 'suco',
+      nome: 'Suco Natural',
+      descricao:
+          'Suco feito na hora com frutas frescas. Consulte os sabores do dia.',
+      imagem: fotoUnsplash('1600271886742-f049cd451bba'),
+      icone: Icons.local_drink,
+      ingredientes: [
+        'Fruta fresca da estação',
+        'Água filtrada',
+        'Gelo',
+        'Açúcar ou adoçante (opcional)',
+      ],
+    ),
+    Prato(
+      id: 'refrigerante',
+      nome: 'Refrigerante',
+      descricao: 'Refrigerante gelado em lata, servido com gelo e limão.',
+      imagem: fotoUnsplash('1544241907-f3f1f5ded15a'),
+      icone: Icons.liquor,
+      ingredientes: [
+        'Refrigerante lata 350 ml',
+        'Gelo',
+        'Rodela de limão (opcional)',
+      ],
+    ),
   ]),
 ];
-
-String formatarPreco(double valor) =>
-    'R\$ ${valor.toStringAsFixed(2).replaceAll('.', ',')}';
 
 String formatarDataHora(DateTime d) {
   const dias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -78,8 +173,9 @@ class Landing extends StatefulWidget {
 }
 
 class _LandingState extends State<Landing> {
-  // 0 = Início, 1.. = categorias
-  int selecionado = 0;
+  int selecionado = 0; // 0 = Início, 1.. = categorias
+  Prato? pratoAberto; // prato mostrado na tela de detalhes
+  final Map<String, int> notas = {}; // avaliações (0 a 5) por prato
   late Timer _relogio;
 
   @override
@@ -87,6 +183,7 @@ class _LandingState extends State<Landing> {
     super.initState();
     _relogio = Timer.periodic(
         const Duration(seconds: 30), (_) => setState(() {}));
+    _carregarNotas();
   }
 
   @override
@@ -95,35 +192,82 @@ class _LandingState extends State<Landing> {
     super.dispose();
   }
 
+  // Lê as avaliações salvas no aparelho
+  Future<void> _carregarNotas() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final lidas = <String, int>{};
+      for (final c in categorias) {
+        for (final p in c.pratos) {
+          final n = prefs.getInt('nota_${p.id}');
+          if (n != null) lidas[p.id] = n;
+        }
+      }
+      if (mounted) setState(() => notas.addAll(lidas));
+    } catch (_) {
+      // Se não conseguir ler, segue sem avaliações salvas.
+    }
+  }
+
+  Future<void> _avaliar(Prato prato, int nota) async {
+    setState(() => notas[prato.id] = nota);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('nota_${prato.id}', nota);
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: corFundo,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _barraSuperior(),
-            Expanded(
-              child: Row(
-                children: [
-                  _barraLateral(),
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        const Positioned.fill(
-                          child: CustomPaint(painter: FundoOndas()),
-                        ),
-                        selecionado == 0
-                            ? const TelaInicio()
-                            : TelaCategoria(
-                                categoria: categorias[selecionado - 1]),
-                      ],
+    Widget conteudo;
+    if (selecionado == 0) {
+      conteudo = const TelaInicio();
+    } else if (pratoAberto != null) {
+      conteudo = TelaDetalhe(
+        prato: pratoAberto!,
+        nota: notas[pratoAberto!.id] ?? 0,
+        onAvaliar: (n) => _avaliar(pratoAberto!, n),
+        onVoltar: () => setState(() => pratoAberto = null),
+      );
+    } else {
+      conteudo = TelaCategoria(
+        categoria: categorias[selecionado - 1],
+        notas: notas,
+        onAbrir: (p) => setState(() => pratoAberto = p),
+      );
+    }
+
+    return PopScope(
+      // O botão "voltar" do Android fecha o detalhe antes de sair do app
+      canPop: pratoAberto == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => pratoAberto = null);
+      },
+      child: Scaffold(
+        backgroundColor: corFundo,
+        body: SafeArea(
+          child: Column(
+            children: [
+              _barraSuperior(),
+              Expanded(
+                child: Row(
+                  children: [
+                    _barraLateral(),
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          const Positioned.fill(
+                            child: CustomPaint(painter: FundoOndas()),
+                          ),
+                          Positioned.fill(child: conteudo),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -171,7 +315,10 @@ class _LandingState extends State<Landing> {
           final (nome, icone) = itens[i];
           final ativo = i == selecionado;
           return InkWell(
-            onTap: () => setState(() => selecionado = i),
+            onTap: () => setState(() {
+              selecionado = i;
+              pratoAberto = null;
+            }),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               height: 84,
@@ -287,11 +434,18 @@ class TelaInicio extends StatelessWidget {
   }
 }
 
-// ===== Tela de uma categoria =====
+// ===== Lista de pratos de uma categoria =====
 class TelaCategoria extends StatelessWidget {
   final Categoria categoria;
+  final Map<String, int> notas;
+  final ValueChanged<Prato> onAbrir;
 
-  const TelaCategoria({super.key, required this.categoria});
+  const TelaCategoria({
+    super.key,
+    required this.categoria,
+    required this.notas,
+    required this.onAbrir,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -315,13 +469,20 @@ class TelaCategoria extends StatelessWidget {
             child: GridView.builder(
               padding: const EdgeInsets.only(bottom: 20),
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 320,
-                mainAxisExtent: 210,
+                maxCrossAxisExtent: 340,
+                mainAxisExtent: 290,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16,
               ),
               itemCount: categoria.pratos.length,
-              itemBuilder: (context, i) => CardPrato(prato: categoria.pratos[i]),
+              itemBuilder: (context, i) {
+                final prato = categoria.pratos[i];
+                return CardPrato(
+                  prato: prato,
+                  nota: notas[prato.id] ?? 0,
+                  onTap: () => onAbrir(prato),
+                );
+              },
             ),
           ),
         ],
@@ -332,62 +493,285 @@ class TelaCategoria extends StatelessWidget {
 
 class CardPrato extends StatelessWidget {
   final Prato prato;
+  final int nota;
+  final VoidCallback onTap;
 
-  const CardPrato({super.key, required this.prato});
+  const CardPrato({
+    super.key,
+    required this.prato,
+    required this.nota,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: corCard.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: corAmarelo.withValues(alpha: 0.35)),
-        boxShadow: const [
-          BoxShadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 4)),
-        ],
+    return Material(
+      color: corCard.withValues(alpha: 0.95),
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      elevation: 6,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: corAmarelo.withValues(alpha: 0.35)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 160,
+                width: double.infinity,
+                child: FotoPrato(prato: prato),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                child: Text(
+                  prato.nome,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                child: Row(
+                  children: [
+                    Estrelas(nota: nota, tamanho: 18),
+                    const Spacer(),
+                    const Text('Ver detalhes',
+                        style: TextStyle(color: corAmarelo, fontSize: 12)),
+                    const Icon(Icons.chevron_right,
+                        color: corAmarelo, size: 18),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-      child: Column(
+    );
+  }
+}
+
+// ===== Tela de detalhes do prato (como a foto base) =====
+class TelaDetalhe extends StatelessWidget {
+  final Prato prato;
+  final int nota;
+  final ValueChanged<int> onAvaliar;
+  final VoidCallback onVoltar;
+
+  const TelaDetalhe({
+    super.key,
+    required this.prato,
+    required this.nota,
+    required this.onAvaliar,
+    required this.onVoltar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final largo = constraints.maxWidth >= 700;
+
+        final foto = ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: FotoPrato(prato: prato),
+          ),
+        );
+
+        final info = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              prato.nome,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 30,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Estrelas(nota: nota, tamanho: 34, onChanged: onAvaliar),
+            const SizedBox(height: 4),
+            Text(
+              nota == 0
+                  ? 'Toque nas estrelas para avaliar este prato'
+                  : 'Sua avaliação: $nota de 5',
+              style: const TextStyle(color: corTextoSuave, fontSize: 12),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              prato.descricao,
+              style: const TextStyle(
+                  color: corTextoSuave, fontSize: 15, height: 1.5),
+            ),
+            const SizedBox(height: 20),
+            Divider(color: Colors.white.withValues(alpha: 0.25)),
+            const SizedBox(height: 16),
+            const Row(
+              children: [
+                Icon(Icons.restaurant, color: corAmarelo, size: 22),
+                SizedBox(width: 10),
+                Text(
+                  'Ingredientes',
+                  style: TextStyle(
+                    color: corAmarelo,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            ListaIngredientes(ingredientes: prato.ingredientes),
+          ],
+        );
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextButton.icon(
+                onPressed: onVoltar,
+                style: TextButton.styleFrom(foregroundColor: corAmarelo),
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('Voltar'),
+              ),
+              const SizedBox(height: 12),
+              if (largo)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 5, child: foto),
+                    const SizedBox(width: 32),
+                    Expanded(flex: 6, child: info),
+                  ],
+                )
+              else ...[
+                foto,
+                const SizedBox(height: 20),
+                info,
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class ListaIngredientes extends StatelessWidget {
+  final List<String> ingredientes;
+
+  const ListaIngredientes({super.key, required this.ingredientes});
+
+  Widget _coluna(List<String> itens) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: corAmarelo,
-              borderRadius: BorderRadius.circular(12),
+          for (final item in itens)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('•  ',
+                      style: TextStyle(color: Colors.white, fontSize: 15)),
+                  Expanded(
+                    child: Text(item,
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 15)),
+                  ),
+                ],
+              ),
             ),
-            child: Icon(prato.icone, color: corFundo, size: 28),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            prato.nome,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Expanded(
-            child: Text(
-              prato.descricao,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: corTextoSuave, fontSize: 13),
-            ),
-          ),
-          Text(
-            formatarPreco(prato.preco),
-            style: const TextStyle(
-              color: corAmarelo,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
         ],
-      ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final meio = (ingredientes.length / 2).ceil();
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: _coluna(ingredientes.sublist(0, meio))),
+        const SizedBox(width: 16),
+        Expanded(child: _coluna(ingredientes.sublist(meio))),
+      ],
+    );
+  }
+}
+
+// ===== Estrelas de avaliação =====
+class Estrelas extends StatelessWidget {
+  final int nota;
+  final double tamanho;
+  final ValueChanged<int>? onChanged; // null = só exibe
+
+  const Estrelas({
+    super.key,
+    required this.nota,
+    this.tamanho = 24,
+    this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (int i = 1; i <= 5; i++)
+          GestureDetector(
+            onTap: onChanged == null ? null : () => onChanged!(i),
+            child: Padding(
+              padding: EdgeInsets.only(right: tamanho * 0.12),
+              child: Icon(
+                i <= nota ? Icons.star_rounded : Icons.star_outline_rounded,
+                color: i <= nota ? corAmarelo : Colors.white54,
+                size: tamanho,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// ===== Foto do prato (carregada da internet) =====
+class FotoPrato extends StatelessWidget {
+  final Prato prato;
+
+  const FotoPrato({super.key, required this.prato});
+
+  @override
+  Widget build(BuildContext context) {
+    final reserva = Container(
+      color: corCard,
+      alignment: Alignment.center,
+      child: Icon(prato.icone, color: corAmarelo, size: 56),
+    );
+
+    return Image.network(
+      prato.imagem,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, progresso) => progresso == null
+          ? child
+          : Container(
+              color: corCard,
+              alignment: Alignment.center,
+              child: const CircularProgressIndicator(color: corAmarelo),
+            ),
+      errorBuilder: (context, erro, stack) => reserva,
     );
   }
 }
@@ -402,7 +786,6 @@ class FundoOndas extends CustomPainter {
     final h = size.height;
     final rect = Offset.zero & size;
 
-    // Arco fino e escuro no alto
     final arco = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 18
@@ -414,7 +797,6 @@ class FundoOndas extends CustomPainter {
       arco,
     );
 
-    // Faixa larga laranja
     final faixa = Paint()
       ..shader = const LinearGradient(
         begin: Alignment.centerLeft,
@@ -430,7 +812,6 @@ class FundoOndas extends CustomPainter {
       faixa,
     );
 
-    // Recorte escuro por cima, formando a "onda"
     canvas.drawPath(
       Path()
         ..moveTo(w * 0.38, h)
@@ -440,7 +821,6 @@ class FundoOndas extends CustomPainter {
       Paint()..color = const Color(0xFF1E130C),
     );
 
-    // Segunda faixa laranja mais fina
     canvas.drawPath(
       Path()
         ..moveTo(w * 0.55, h)

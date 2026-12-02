@@ -1,5 +1,5 @@
+import 'package:flutter/material.dart';
 import 'package:cardapiodigital/landing.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const MyApp());
@@ -8,16 +8,19 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Cardápio Digital',
       theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: const Color(0xFF5D4037)),
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFFF2A516),
+          brightness: Brightness.dark,
+        ),
       ),
-      home: Landing(),
+      home: const Landing(),
     );
   }
 }

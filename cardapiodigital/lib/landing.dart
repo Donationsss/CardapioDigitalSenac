@@ -137,10 +137,7 @@ const List<Categoria> categorias = [
       nome: 'Suco Natural',
       descricao:
           'Suco feito na hora com frutas frescas. Consulte os sabores do dia.',
-      // Sem foto no Figma: usa uma foto da internet
-      imagens: [
-        'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=900&q=80&fm=jpg&fit=crop',
-      ],
+      imagens: ['$pastaImagens/suco.jpg'],
       icone: Icons.local_drink,
       ingredientes: [
         'Fruta fresca da estação',
@@ -164,7 +161,7 @@ const List<Categoria> categorias = [
   ]),
 ];
 
-// Fotos da Galeria de Preparo (troque pelas fotos dos alunos)
+// Fotos da tela Bastidores (troque pelas fotos dos alunos)
 const List<String> fotosPreparo = [
   '$pastaImagens/preparo.jpg',
   '$pastaImagens/preparo.jpg',
@@ -210,7 +207,7 @@ class Landing extends StatefulWidget {
 }
 
 class _LandingState extends State<Landing> {
-  // 0 = Início, 1..4 = categorias, 5 = Preparo
+  // 0 = Início, 1..4 = categorias, 5 = Bastidores
   int selecionado = 0;
   Prato? pratoAberto;
   final Map<String, int> notas = {}; // avaliações (0 a 5) por prato
@@ -341,7 +338,7 @@ class _LandingState extends State<Landing> {
       ('Início', Image.asset('$pastaImagens/icon_inicio.png', height: 30)),
       for (final c in categorias)
         (c.nome, Image.asset(c.iconeImagem, height: 30)),
-      ('Preparo',
+      ('Bastidores',
           const Icon(Icons.photo_library_outlined,
               color: Colors.white, size: 30)),
     ];
@@ -822,7 +819,7 @@ class ListaIngredientes extends StatelessWidget {
   }
 }
 
-// ===== Galeria de Preparo =====
+// ===== Bastidores (galeria de fotos dos alunos) =====
 class TelaPreparo extends StatelessWidget {
   const TelaPreparo({super.key});
 
@@ -834,7 +831,7 @@ class TelaPreparo extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const TituloSecao(
-            titulo: 'Galeria de Preparo',
+            titulo: 'Bastidores',
             subtitulo: 'Confira fotos dos nossos alunos em ação!',
           ),
           const SizedBox(height: 28),

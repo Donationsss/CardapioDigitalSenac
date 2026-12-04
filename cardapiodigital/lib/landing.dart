@@ -3,19 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// ===== Cores =====
-const Color corFundo = Color(0xFF140D0A); // fundo escuro
-const Color corBarra = Color(0xFF241915); // barra superior e lateral
-const Color corCard = Color(0xFF2B1E19); // cards dos pratos
-const Color corAmarelo = Color(0xFFF2A516); // destaque amarelo/laranja
-const Color corTextoSuave = Color(0xFFCFC6C2);
+// ===== Cores (tiradas do Figma) =====
+const Color corFundo = Color(0xFF0D0705);
+const Color corBarra = Color(0xFF281916); // barra lateral
+const Color corCard = Color(0xFF241612);
+const Color corAmarelo = Color(0xFFD59605); // destaque
+const Color corTextoSuave = Color(0xFFD9D2CF);
+
+const String pastaImagens = 'assets/images';
 
 // ===== Modelos =====
 class Prato {
   final String id;
   final String nome;
   final String descricao;
-  final String imagem;
+  final List<String> imagens; // a primeira é a principal
   final IconData icone; // aparece se a foto não carregar
   final List<String> ingredientes;
 
@@ -23,7 +25,7 @@ class Prato {
     required this.id,
     required this.nome,
     required this.descricao,
-    required this.imagem,
+    required this.imagens,
     required this.icone,
     required this.ingredientes,
   });
@@ -31,25 +33,25 @@ class Prato {
 
 class Categoria {
   final String nome;
-  final IconData icone;
+  final String iconeImagem;
   final List<Prato> pratos;
 
-  const Categoria(this.nome, this.icone, this.pratos);
+  const Categoria(this.nome, this.iconeImagem, this.pratos);
 }
 
-String fotoUnsplash(String id) =>
-    'https://images.unsplash.com/photo-$id?w=900&q=80&fm=jpg&fit=crop';
-
 // ===== Pratos cadastrados (fixos) =====
-final List<Categoria> categorias = [
-  Categoria('Entrada', Icons.tapas_outlined, [
+const List<Categoria> categorias = [
+  Categoria('Entrada', '$pastaImagens/icon_entrada.png', [
     Prato(
       id: 'frios_copinho',
       nome: 'Frios no Copinho',
       descricao:
           'Seleção de frios servida em copinhos individuais, com queijos, '
-          'embutidos e azeitonas. Prática e perfeita para abrir a refeição.',
-      imagem: fotoUnsplash('1703113690278-35a47db83deb'),
+          'embutidos, azeitonas e uvas. Prática e perfeita para abrir a refeição.',
+      imagens: [
+        '$pastaImagens/frios.jpg',
+        '$pastaImagens/frios_taca.jpg',
+      ],
       icone: Icons.tapas,
       ingredientes: [
         'Queijo muçarela em cubos',
@@ -57,26 +59,30 @@ final List<Categoria> categorias = [
         'Salame italiano',
         'Peito de peru',
         'Azeitonas verdes',
-        'Tomate-cereja',
-        'Orégano',
-        'Azeite de oliva',
+        'Pepino em conserva',
+        'Uvas',
+        'Alecrim',
       ],
     ),
   ]),
-  Categoria('Prato Principal', Icons.ramen_dining_outlined, [
+  Categoria('Prato Principal', '$pastaImagens/icon_principal.png', [
     Prato(
       id: 'file_madeira',
       nome: 'Filé Mignon ao Molho Madeira',
       descricao:
-          'Medalhão de filé mignon ao molho madeira com cogumelos, '
-          'acompanhado de arroz branco, purê de batatas cremoso e '
+          'Medalhões de filé mignon ao molho madeira com champignon, '
+          'acompanhados de arroz branco, purê de batatas cremoso e '
           'salada mista de folhas.',
-      imagem: fotoUnsplash('1676300185579-ed2b14891d82'),
+      imagens: [
+        '$pastaImagens/file_madeira.jpg',
+        '$pastaImagens/file_pure.jpg',
+        '$pastaImagens/salada.jpg',
+      ],
       icone: Icons.dinner_dining,
       ingredientes: [
         'Filé mignon',
         'Vinho madeira',
-        'Cogumelos champignon',
+        'Champignon',
         'Manteiga e cebola',
         'Arroz branco',
         'Batata',
@@ -87,14 +93,14 @@ final List<Categoria> categorias = [
       ],
     ),
   ]),
-  Categoria('Sobremesa', Icons.icecream_outlined, [
+  Categoria('Sobremesa', '$pastaImagens/icon_sobremesa.png', [
     Prato(
       id: 'verrine_uva',
       nome: 'Verrine de Bombom Aberto de Uva Verde',
       descricao:
-          'Camadas de creme de leite condensado, uvas verdes frescas e '
-          'ganache de chocolate, servidas em taça individual.',
-      imagem: fotoUnsplash('1737099904471-3d32112e00d7'),
+          'Camadas de creme branco e creme de chocolate, finalizada com '
+          'uvas verdes frescas e lascas de chocolate.',
+      imagens: ['$pastaImagens/verrine_uva.jpg'],
       icone: Icons.icecream,
       ingredientes: [
         'Uvas verdes sem semente',
@@ -102,16 +108,16 @@ final List<Categoria> categorias = [
         'Creme de leite',
         'Chocolate meio amargo',
         'Manteiga',
-        'Gemas',
+        'Hortelã',
       ],
     ),
     Prato(
       id: 'pave_chocolate',
       nome: 'Pavê de Chocolate',
       descricao:
-          'Camadas de biscoito champanhe umedecido, creme branco e creme '
-          'de chocolate, finalizado com raspas de chocolate.',
-      imagem: fotoUnsplash('1603032305813-be7441bc1037'),
+          'Creme branco aveludado coberto com ganache e raspas de '
+          'chocolate, servido em taça.',
+      imagens: ['$pastaImagens/pave.jpg'],
       icone: Icons.cake,
       ingredientes: [
         'Biscoito champanhe',
@@ -125,13 +131,16 @@ final List<Categoria> categorias = [
       ],
     ),
   ]),
-  Categoria('Bebidas', Icons.local_drink_outlined, [
+  Categoria('Bebidas', '$pastaImagens/icon_bebidas.png', [
     Prato(
       id: 'suco',
       nome: 'Suco Natural',
       descricao:
           'Suco feito na hora com frutas frescas. Consulte os sabores do dia.',
-      imagem: fotoUnsplash('1600271886742-f049cd451bba'),
+      // Sem foto no Figma: usa uma foto da internet
+      imagens: [
+        'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=900&q=80&fm=jpg&fit=crop',
+      ],
       icone: Icons.local_drink,
       ingredientes: [
         'Fruta fresca da estação',
@@ -143,8 +152,8 @@ final List<Categoria> categorias = [
     Prato(
       id: 'refrigerante',
       nome: 'Refrigerante',
-      descricao: 'Refrigerante gelado em lata, servido com gelo e limão.',
-      imagem: fotoUnsplash('1544241907-f3f1f5ded15a'),
+      descricao: 'Refrigerante gelado, servido com gelo.',
+      imagens: ['$pastaImagens/refrigerante.jpg'],
       icone: Icons.liquor,
       ingredientes: [
         'Refrigerante lata 350 ml',
@@ -155,13 +164,41 @@ final List<Categoria> categorias = [
   ]),
 ];
 
-String formatarDataHora(DateTime d) {
+// Fotos da Galeria de Preparo (troque pelas fotos dos alunos)
+const List<String> fotosPreparo = [
+  '$pastaImagens/preparo.jpg',
+  '$pastaImagens/preparo.jpg',
+  '$pastaImagens/preparo.jpg',
+  '$pastaImagens/preparo.jpg',
+  '$pastaImagens/preparo.jpg',
+  '$pastaImagens/preparo.jpg',
+];
+
+String formatarData(DateTime d) {
   const dias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
                  'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-  String dois(int n) => n.toString().padLeft(2, '0');
-  return '${dias[d.weekday - 1]}, ${dois(d.day)} de ${meses[d.month - 1]}'
-      '  •  ${dois(d.hour)}:${dois(d.minute)}';
+  return '${dias[d.weekday - 1]}, ${d.day.toString().padLeft(2, '0')} '
+      'de ${meses[d.month - 1]}';
+}
+
+String formatarHora(DateTime d) =>
+    '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+// Logo do Senac em amarelo (o arquivo é branco e é pintado aqui)
+class LogoSenac extends StatelessWidget {
+  final double largura;
+  const LogoSenac({super.key, this.largura = 70});
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      '$pastaImagens/logo_senac.png',
+      width: largura,
+      color: corAmarelo,
+      colorBlendMode: BlendMode.srcIn,
+    );
+  }
 }
 
 // ===== Tela principal =====
@@ -173,10 +210,13 @@ class Landing extends StatefulWidget {
 }
 
 class _LandingState extends State<Landing> {
-  int selecionado = 0; // 0 = Início, 1.. = categorias
-  Prato? pratoAberto; // prato mostrado na tela de detalhes
+  // 0 = Início, 1..4 = categorias, 5 = Preparo
+  int selecionado = 0;
+  Prato? pratoAberto;
   final Map<String, int> notas = {}; // avaliações (0 a 5) por prato
   late Timer _relogio;
+
+  int get indicePreparo => categorias.length + 1;
 
   @override
   void initState() {
@@ -192,7 +232,6 @@ class _LandingState extends State<Landing> {
     super.dispose();
   }
 
-  // Lê as avaliações salvas no aparelho
   Future<void> _carregarNotas() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -204,9 +243,7 @@ class _LandingState extends State<Landing> {
         }
       }
       if (mounted) setState(() => notas.addAll(lidas));
-    } catch (_) {
-      // Se não conseguir ler, segue sem avaliações salvas.
-    }
+    } catch (_) {}
   }
 
   Future<void> _avaliar(Prato prato, int nota) async {
@@ -220,10 +257,16 @@ class _LandingState extends State<Landing> {
   @override
   Widget build(BuildContext context) {
     Widget conteudo;
+    String fundo = '$pastaImagens/fundo_detalhe.jpg';
+
     if (selecionado == 0) {
       conteudo = const TelaInicio();
+      fundo = '$pastaImagens/fundo_inicio.jpg';
+    } else if (selecionado == indicePreparo) {
+      conteudo = const TelaPreparo();
     } else if (pratoAberto != null) {
       conteudo = TelaDetalhe(
+        key: ValueKey(pratoAberto!.id),
         prato: pratoAberto!,
         nota: notas[pratoAberto!.id] ?? 0,
         onAvaliar: (n) => _avaliar(pratoAberto!, n),
@@ -237,8 +280,9 @@ class _LandingState extends State<Landing> {
       );
     }
 
+    final agora = DateTime.now();
+
     return PopScope(
-      // O botão "voltar" do Android fecha o detalhe antes de sair do app
       canPop: pratoAberto == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) setState(() => pratoAberto = null);
@@ -246,22 +290,41 @@ class _LandingState extends State<Landing> {
       child: Scaffold(
         backgroundColor: corFundo,
         body: SafeArea(
-          child: Column(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _barraSuperior(),
+              _barraLateral(),
               Expanded(
-                child: Row(
+                child: Stack(
                   children: [
-                    _barraLateral(),
-                    Expanded(
-                      child: Stack(
-                        children: [
-                          const Positioned.fill(
-                            child: CustomPaint(painter: FundoOndas()),
+                    Positioned.fill(
+                      child: Image.asset(fundo, fit: BoxFit.cover),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Data e hora no canto superior direito
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 18, 28, 0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Text(formatarData(agora),
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 14)),
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 10),
+                                child: Icon(Icons.circle,
+                                    size: 6, color: Colors.white),
+                              ),
+                              Text(formatarHora(agora),
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 14)),
+                            ],
                           ),
-                          Positioned.fill(child: conteudo),
-                        ],
-                      ),
+                        ),
+                        Expanded(child: conteudo),
+                      ],
                     ),
                   ],
                 ),
@@ -273,76 +336,66 @@ class _LandingState extends State<Landing> {
     );
   }
 
-  Widget _barraSuperior() {
-    return Container(
-      height: 56,
-      color: corBarra,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          const Text(
-            'senac',
-            style: TextStyle(
-              color: corAmarelo,
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-          const Spacer(),
-          Text(
-            formatarDataHora(DateTime.now()),
-            style: const TextStyle(color: corTextoSuave, fontSize: 12),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _barraLateral() {
-    final itens = <(String, IconData)>[
-      ('Início', Icons.home_outlined),
-      for (final c in categorias) (c.nome, c.icone),
+    final itens = <(String, Widget)>[
+      ('Início', Image.asset('$pastaImagens/icon_inicio.png', height: 30)),
+      for (final c in categorias)
+        (c.nome, Image.asset(c.iconeImagem, height: 30)),
+      ('Preparo',
+          const Icon(Icons.photo_library_outlined,
+              color: Colors.white, size: 30)),
     ];
 
     return Container(
-      width: 84,
+      width: 100,
       color: corBarra,
-      child: ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        itemCount: itens.length,
-        itemBuilder: (context, i) {
-          final (nome, icone) = itens[i];
-          final ativo = i == selecionado;
-          return InkWell(
-            onTap: () => setState(() {
-              selecionado = i;
-              pratoAberto = null;
-            }),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: 84,
-              color: ativo ? corAmarelo : Colors.transparent,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icone, color: Colors.white, size: 28),
-                  const SizedBox(height: 6),
-                  Text(
-                    nome,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: ativo ? FontWeight.bold : FontWeight.normal,
+      child: Column(
+        children: [
+          const SizedBox(height: 18),
+          const LogoSenac(largura: 70),
+          const SizedBox(height: 12),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              itemCount: itens.length,
+              itemBuilder: (context, i) {
+                final (nome, icone) = itens[i];
+                final ativo = i == selecionado;
+                return Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                  child: Material(
+                    color: ativo ? corAmarelo : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => setState(() {
+                        selecionado = i;
+                        pratoAberto = null;
+                      }),
+                      child: SizedBox(
+                        height: 76,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            icone,
+                            const SizedBox(height: 6),
+                            Text(
+                              nome,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ],
-              ),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -355,29 +408,21 @@ class TelaInicio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.fromLTRB(40, 8, 28, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Align(
             alignment: Alignment.topRight,
-            child: Text(
-              'senac',
-              style: TextStyle(
-                color: corAmarelo,
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
+            child: LogoSenac(largura: 120),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
           const FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text.rich(
               TextSpan(
-                style: TextStyle(fontSize: 52, fontWeight: FontWeight.w800),
+                style: TextStyle(fontSize: 80, fontWeight: FontWeight.w700),
                 children: [
                   TextSpan(text: 'Bem', style: TextStyle(color: Colors.white)),
                   TextSpan(
@@ -386,47 +431,28 @@ class TelaInicio extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          const Text.rich(
-            TextSpan(
-              style: TextStyle(color: Colors.white, fontSize: 18),
-              children: [
-                TextSpan(text: 'Que bom ter você aqui no '),
-                TextSpan(
-                    text: 'Senac',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-              ],
+          const FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text.rich(
+              TextSpan(
+                style: TextStyle(color: Colors.white, fontSize: 30),
+                children: [
+                  TextSpan(text: 'Que bom ter você aqui no '),
+                  TextSpan(
+                      text: 'Senac',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 20),
-          Container(width: 120, height: 3, color: corAmarelo),
-          const SizedBox(height: 20),
+          const SizedBox(height: 30),
+          Container(width: 233, height: 4, color: corAmarelo),
+          const SizedBox(height: 26),
           const Text(
             'Explore o nosso menu e aproveite\numa experiência incrível.',
-            style: TextStyle(color: corTextoSuave, fontSize: 15, height: 1.4),
-          ),
-          const SizedBox(height: 36),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(width: 1.5, height: 40, color: corTextoSuave),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 28),
-                  child: Text(
-                    'Enzo\nDonassan',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: corTextoSuave, fontSize: 14),
-                  ),
-                ),
-                Container(width: 1.5, height: 40, color: corTextoSuave),
-              ],
-            ),
+            style: TextStyle(
+                color: Colors.white, fontSize: 20, fontWeight: FontWeight.w300),
           ),
         ],
       ),
@@ -450,29 +476,20 @@ class TelaCategoria extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      padding: const EdgeInsets.fromLTRB(36, 8, 28, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            categoria.nome,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 30,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(width: 80, height: 3, color: corAmarelo),
-          const SizedBox(height: 20),
+          TituloSecao(titulo: categoria.nome, subtitulo: 'Toque no prato para ver os detalhes'),
+          const SizedBox(height: 24),
           Expanded(
             child: GridView.builder(
-              padding: const EdgeInsets.only(bottom: 20),
+              padding: const EdgeInsets.only(bottom: 24),
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 340,
-                mainAxisExtent: 290,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
+                maxCrossAxisExtent: 360,
+                mainAxisExtent: 300,
+                crossAxisSpacing: 24,
+                mainAxisSpacing: 24,
               ),
               itemCount: categoria.pratos.length,
               itemBuilder: (context, i) {
@@ -483,6 +500,44 @@ class TelaCategoria extends StatelessWidget {
                   onTap: () => onAbrir(prato),
                 );
               },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Título com a barrinha amarela vertical (igual à "Galeria de Preparo")
+class TituloSecao extends StatelessWidget {
+  final String titulo;
+  final String subtitulo;
+
+  const TituloSecao({super.key, required this.titulo, required this.subtitulo});
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(width: 3, color: corAmarelo),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titulo,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 36,
+                        fontWeight: FontWeight.w600)),
+                Text(subtitulo,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w300)),
+              ],
             ),
           ),
         ],
@@ -506,62 +561,53 @@ class CardPrato extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: corCard.withValues(alpha: 0.95),
-      borderRadius: BorderRadius.circular(16),
+      color: corCard.withValues(alpha: 0.85),
+      borderRadius: BorderRadius.circular(15),
       clipBehavior: Clip.antiAlias,
       elevation: 6,
       child: InkWell(
         onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: corAmarelo.withValues(alpha: 0.35)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 160,
-                width: double.infinity,
-                child: FotoPrato(prato: prato),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-                child: Text(
-                  prato.nome,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 190,
+              width: double.infinity,
+              child: FotoPrato(caminho: prato.imagens.first, icone: prato.icone),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Text(
+                prato.nome,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-                child: Row(
-                  children: [
-                    Estrelas(nota: nota, tamanho: 18),
-                    const Spacer(),
-                    const Text('Ver detalhes',
-                        style: TextStyle(color: corAmarelo, fontSize: 12)),
-                    const Icon(Icons.chevron_right,
-                        color: corAmarelo, size: 18),
-                  ],
-                ),
+            ),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 12, 12),
+              child: Row(
+                children: [
+                  Estrelas(nota: nota, tamanho: 20),
+                  const Spacer(),
+                  const Icon(Icons.chevron_right, color: corAmarelo),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-// ===== Tela de detalhes do prato (como a foto base) =====
-class TelaDetalhe extends StatelessWidget {
+// ===== Tela de detalhes do prato (layout do Figma) =====
+class TelaDetalhe extends StatefulWidget {
   final Prato prato;
   final int nota;
   final ValueChanged<int> onAvaliar;
@@ -576,17 +622,65 @@ class TelaDetalhe extends StatelessWidget {
   });
 
   @override
+  State<TelaDetalhe> createState() => _TelaDetalheState();
+}
+
+class _TelaDetalheState extends State<TelaDetalhe> {
+  int fotoAtual = 0;
+
+  @override
   Widget build(BuildContext context) {
+    final prato = widget.prato;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final largo = constraints.maxWidth >= 700;
 
-        final foto = ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: AspectRatio(
-            aspectRatio: 4 / 3,
-            child: FotoPrato(prato: prato),
-          ),
+        // Foto principal + miniaturas (quando houver mais de uma foto)
+        final foto = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: AspectRatio(
+                aspectRatio: 386 / 281,
+                child: FotoPrato(
+                    caminho: prato.imagens[fotoAtual], icone: prato.icone),
+              ),
+            ),
+            if (prato.imagens.length > 1) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (int i = 0; i < prato.imagens.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: GestureDetector(
+                        onTap: () => setState(() => fotoAtual = i),
+                        child: Container(
+                          width: 64,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: i == fotoAtual
+                                  ? corAmarelo
+                                  : Colors.white24,
+                              width: 2,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: FotoPrato(
+                                caminho: prato.imagens[i], icone: prato.icone),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
         );
 
         final info = Column(
@@ -596,38 +690,47 @@ class TelaDetalhe extends StatelessWidget {
               prato.nome,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 30,
-                fontWeight: FontWeight.w600,
+                fontSize: 36,
+                fontWeight: FontWeight.w500,
+                height: 1.15,
               ),
             ),
             const SizedBox(height: 10),
-            Estrelas(nota: nota, tamanho: 34, onChanged: onAvaliar),
-            const SizedBox(height: 4),
+            Estrelas(nota: widget.nota, tamanho: 38, onChanged: widget.onAvaliar),
             Text(
-              nota == 0
-                  ? 'Toque nas estrelas para avaliar este prato'
-                  : 'Sua avaliação: $nota de 5',
+              widget.nota == 0
+                  ? 'Toque nas estrelas para avaliar'
+                  : 'Sua avaliação: ${widget.nota} de 5',
               style: const TextStyle(color: corTextoSuave, fontSize: 12),
             ),
             const SizedBox(height: 16),
             Text(
               prato.descricao,
               style: const TextStyle(
-                  color: corTextoSuave, fontSize: 15, height: 1.5),
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w300,
+                height: 1.5,
+              ),
             ),
-            const SizedBox(height: 20),
-            Divider(color: Colors.white.withValues(alpha: 0.25)),
-            const SizedBox(height: 16),
+            const SizedBox(height: 6),
+            Container(height: 1.5, color: Colors.white54),
+          ],
+        );
+
+        final ingredientes = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             const Row(
               children: [
-                Icon(Icons.restaurant, color: corAmarelo, size: 22),
-                SizedBox(width: 10),
+                Icon(Icons.restaurant, color: corAmarelo, size: 20),
+                SizedBox(width: 12),
                 Text(
                   'Ingredientes',
                   style: TextStyle(
                     color: corAmarelo,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -638,24 +741,24 @@ class TelaDetalhe extends StatelessWidget {
         );
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(36, 0, 36, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextButton.icon(
-                onPressed: onVoltar,
+                onPressed: widget.onVoltar,
                 style: TextButton.styleFrom(foregroundColor: corAmarelo),
                 icon: const Icon(Icons.arrow_back),
                 label: const Text('Voltar'),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               if (largo)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 5, child: foto),
+                    SizedBox(width: 386, child: foto),
                     const SizedBox(width: 32),
-                    Expanded(flex: 6, child: info),
+                    Expanded(child: info),
                   ],
                 )
               else ...[
@@ -663,6 +766,8 @@ class TelaDetalhe extends StatelessWidget {
                 const SizedBox(height: 20),
                 info,
               ],
+              const SizedBox(height: 28),
+              ingredientes,
             ],
           ),
         );
@@ -681,16 +786,18 @@ class ListaIngredientes extends StatelessWidget {
         children: [
           for (final item in itens)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 4),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('•  ',
-                      style: TextStyle(color: Colors.white, fontSize: 15)),
-                  Expanded(
+                  const Text('•   ',
+                      style: TextStyle(color: Colors.white, fontSize: 18)),
+                  Flexible(
                     child: Text(item,
                         style: const TextStyle(
-                            color: Colors.white, fontSize: 15)),
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w300)),
                   ),
                 ],
               ),
@@ -701,13 +808,55 @@ class ListaIngredientes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final meio = (ingredientes.length / 2).ceil();
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: _coluna(ingredientes.sublist(0, meio))),
-        const SizedBox(width: 16),
-        Expanded(child: _coluna(ingredientes.sublist(meio))),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(left: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(child: _coluna(ingredientes.sublist(0, meio))),
+          const SizedBox(width: 32),
+          Flexible(child: _coluna(ingredientes.sublist(meio))),
+        ],
+      ),
+    );
+  }
+}
+
+// ===== Galeria de Preparo =====
+class TelaPreparo extends StatelessWidget {
+  const TelaPreparo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(36, 8, 28, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const TituloSecao(
+            titulo: 'Galeria de Preparo',
+            subtitulo: 'Confira fotos dos nossos alunos em ação!',
+          ),
+          const SizedBox(height: 28),
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.only(bottom: 24),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 320,
+                childAspectRatio: 299 / 190,
+                crossAxisSpacing: 24,
+                mainAxisSpacing: 16,
+              ),
+              itemCount: fotosPreparo.length,
+              itemBuilder: (context, i) => ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: FotoPrato(
+                    caminho: fotosPreparo[i], icone: Icons.photo_outlined),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -734,10 +883,10 @@ class Estrelas extends StatelessWidget {
           GestureDetector(
             onTap: onChanged == null ? null : () => onChanged!(i),
             child: Padding(
-              padding: EdgeInsets.only(right: tamanho * 0.12),
+              padding: EdgeInsets.only(right: tamanho * 0.08),
               child: Icon(
-                i <= nota ? Icons.star_rounded : Icons.star_outline_rounded,
-                color: i <= nota ? corAmarelo : Colors.white54,
+                Icons.star_rounded,
+                color: i <= nota ? const Color(0xFFFFC21A) : const Color(0xFFE6E6E6),
                 size: tamanho,
               ),
             ),
@@ -747,91 +896,35 @@ class Estrelas extends StatelessWidget {
   }
 }
 
-// ===== Foto do prato (carregada da internet) =====
+// ===== Foto (do projeto ou da internet) =====
 class FotoPrato extends StatelessWidget {
-  final Prato prato;
+  final String caminho;
+  final IconData icone;
 
-  const FotoPrato({super.key, required this.prato});
+  const FotoPrato({super.key, required this.caminho, required this.icone});
 
   @override
   Widget build(BuildContext context) {
-    final reserva = Container(
-      color: corCard,
-      alignment: Alignment.center,
-      child: Icon(prato.icone, color: corAmarelo, size: 56),
-    );
+    Widget reserva(BuildContext c, Object e, StackTrace? s) => Container(
+          color: corCard,
+          alignment: Alignment.center,
+          child: Icon(icone, color: corAmarelo, size: 48),
+        );
 
-    return Image.network(
-      prato.imagem,
-      fit: BoxFit.cover,
-      loadingBuilder: (context, child, progresso) => progresso == null
-          ? child
-          : Container(
-              color: corCard,
-              alignment: Alignment.center,
-              child: const CircularProgressIndicator(color: corAmarelo),
-            ),
-      errorBuilder: (context, erro, stack) => reserva,
-    );
+    if (caminho.startsWith('http')) {
+      return Image.network(
+        caminho,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, progresso) => progresso == null
+            ? child
+            : Container(
+                color: corCard,
+                alignment: Alignment.center,
+                child: const CircularProgressIndicator(color: corAmarelo),
+              ),
+        errorBuilder: reserva,
+      );
+    }
+    return Image.asset(caminho, fit: BoxFit.cover, errorBuilder: reserva);
   }
-}
-
-// ===== Ondas laranjas do fundo =====
-class FundoOndas extends CustomPainter {
-  const FundoOndas();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final rect = Offset.zero & size;
-
-    final arco = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 18
-      ..color = const Color(0xFF3A2410).withValues(alpha: 0.6);
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.15, h)
-        ..quadraticBezierTo(w * 0.55, h * 0.15, w * 1.05, h * 0.25),
-      arco,
-    );
-
-    final faixa = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF8A5A0B), corAmarelo, Color(0xFFFFB627)],
-      ).createShader(rect);
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.25, h)
-        ..quadraticBezierTo(w * 0.6, h * 0.55, w, h * 0.6)
-        ..lineTo(w, h)
-        ..close(),
-      faixa,
-    );
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.38, h)
-        ..quadraticBezierTo(w * 0.68, h * 0.68, w, h * 0.74)
-        ..lineTo(w, h)
-        ..close(),
-      Paint()..color = const Color(0xFF1E130C),
-    );
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.55, h)
-        ..quadraticBezierTo(w * 0.8, h * 0.8, w, h * 0.82)
-        ..lineTo(w, h * 0.9)
-        ..quadraticBezierTo(w * 0.85, h * 0.9, w * 0.68, h)
-        ..close(),
-      faixa,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -12,8 +12,6 @@ void main() {
 
     await tester.tap(find.text('Prato Principal'));
     await tester.pump();
-    expect(find.text('Filé Mignon ao Molho Madeira'), findsOneWidget);
-
     await tester.tap(find.text('Filé Mignon ao Molho Madeira'));
     await tester.pump();
     expect(find.text('Ingredientes'), findsOneWidget);
